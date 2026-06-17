@@ -1,86 +1,88 @@
 # Atlas P4.0
 
-Atlas is a Codex skill for building source-backed industry maps for the P4.0 sales team.
+Atlas — Codex skill для подготовки source-backed отраслевых карт для команды продаж П4.0.
 
-It takes an industry or market as input and produces an offline-safe interactive HTML dashboard: how the industry is structured, which subsets are most promising, which companies should be approached first, and where a KAM can find relevant market context and entry points.
+На вход Atlas получает название отрасли или широкого рынка, а на выходе формирует offline-safe интерактивный HTML-дашборд: как устроена отрасль, какие подмножества наиболее перспективны, с каких компаний начинать проработку и где KAM может найти отраслевую повестку, события и точки входа.
 
-The skill is designed for two readers at once:
+README написан сразу для двух аудиторий:
 
-- people who need a clear, practical way to work a new industry;
-- AI agents that need an explicit operating contract, inputs, outputs, safety rules, and QA gates.
+- для людей, которым нужно быстро понять, что делает Atlas и как им пользоваться;
+- для ИИ-агентов, которым нужен явный operating contract: входы, выходы, ограничения, режимы CRM, правила безопасности и QA-гейты.
 
-## What Atlas Does
+## Что делает Atlas
 
-Atlas helps a sales team move from a broad industry label to a focused account-development map.
+Atlas помогает команде продаж перейти от широкого отраслевого ярлыка к рабочей карте развития клиентов.
 
-It answers:
+Он отвечает на вопросы:
 
-- how the industry is actually structured;
-- which company groups have transferable case logic;
-- which subsets are the best first focus for P4.0;
-- which companies should be worked first;
-- what market events, media, associations, and channels can help create a warm entry point;
-- what handoff files are needed for the next sales tools, including Figaro and Robinzon.
+- как отрасль устроена в целом;
+- какие группы компаний похожи по операционному контуру;
+- внутри каких подмножеств можно переносить успешные кейсы П4.0;
+- какие подмножества стоит взять в первый фокус;
+- какие компании прорабатывать в первую очередь;
+- какие мероприятия, издания, ассоциации, форумы и каналы помогают найти теплую точку входа;
+- какие handoff-файлы нужны для следующих инструментов, включая Figaro и Robinzon.
 
-The core principle is case transferability: companies are grouped so that a decision-maker in one company can recognize another company in the same subset as operationally similar and commercially relevant.
+Главный принцип Atlas — переносимость кейса. Компании группируются не только по формальной отрасли, а так, чтобы адресат в одной компании узнавал в другой компании похожий операционный контур, функции, язык задач и проектные боли.
 
-## When To Use
+## Когда использовать
 
-Use Atlas when you need to:
+Используй Atlas, когда нужно:
 
-- create an industry atlas or market map;
-- prepare a KAM to start working a new sector;
-- turn a broad market into actionable company subsets;
-- prioritize accounts based on market signals and P4.0 fit;
-- build an internal HTML dashboard for discussion with sales leadership;
-- repeat the structure of the transport and logistics ontology dashboard for another industry.
+- создать отраслевой атлас или карту рынка;
+- подготовить KAM к работе с новой отраслью;
+- разложить широкий рынок на осмысленные подмножества;
+- выбрать, с каких подмножеств и компаний начинать продажи;
+- обосновать приоритеты для руководителя или команды продаж;
+- собрать внутренний HTML-дашборд для обсуждения отраслевой стратегии;
+- повторить логику транспортно-логистической карты для другой отрасли.
 
-Do not use Atlas as a generic presentation generator. Its output should be a source-backed working dashboard with trace files, not a marketing landing page.
+Atlas не является универсальным генератором презентаций. Его результат — рабочий source-backed дашборд с trace-файлами, scorecard и проверками, а не маркетинговая посадочная страница.
 
-## How It Works
+## Как работает логика Atlas
 
-Atlas follows a fixed logic:
+Atlas идет по фиксированной логике:
 
-1. Analyze the industry as a whole.
-2. Build a market map based on transferable cases, not only formal industry codes.
-3. Select the top subsets for the first sales focus.
-4. Build company rankings inside the top subsets.
-5. Add industry immersion: events, business media, associations, forums, and channels.
-6. Prepare next-step handoff artifacts for Figaro, Robinzon, and digest monitoring.
+1. Анализирует отрасль в целом.
+2. Строит карту рынка по переносимости кейса, а не только по формальным кодам или широким ярлыкам.
+3. Выбирает топовые подмножества для первого фокуса.
+4. Формирует рейтинг компаний внутри приоритетных подмножеств.
+5. Добавляет отраслевое погружение: мероприятия, деловые медиа, ассоциации, форумы и каналы.
+6. Готовит handoff-артефакты для следующих шагов: Figaro, Robinzon, отраслевые дайджесты.
 
-Every important conclusion should be backed by sources and reflected in trace files.
+Каждый важный вывод должен быть подкреплен источниками и отражен в trace-файлах.
 
-## Inputs
+## Входные данные
 
-Minimum input:
+Минимальный вход:
 
 ```text
-industry: <industry or broad market name>
+industry: <название отрасли или широкого рынка>
 ```
 
-Optional inputs:
+Опциональные параметры:
 
 ```text
-sales_goal: <sales or KAM objective>
+sales_goal: <цель продаж или KAM>
 company_source: none | RBC-500 | user file | CRM | mixed list
 crm_mode: none | quick | full
 publish: false | true
 ```
 
-Supported company files:
+Поддерживаемые форматы списков компаний:
 
 - CSV
 - TSV
 - XLSX
 - TXT
 
-Required company field:
+Обязательное поле:
 
 ```text
 display_name
 ```
 
-Optional company fields:
+Опциональные поля:
 
 ```text
 legal_name
@@ -91,23 +93,23 @@ source_url
 comment
 ```
 
-## CRM And Bitrix Modes
+## Режимы CRM и Bitrix
 
-Atlas can work with or without Bitrix context.
+Atlas может работать как с Bitrix-контекстом, так и без него.
 
-| Mode | Use When | What Atlas May Use |
+| Режим | Когда использовать | Что Atlas может учитывать |
 | --- | --- | --- |
-| `none` | Default mode. Bitrix is unavailable, not needed, or not desired. | Open sources and user-provided files only. No CRM chips, no CRM score, no CRM IDs, no deal history. |
-| `quick` | You need lightweight CRM confirmation. | Company cards, exact CRM IDs, deal presence, CRM/deal chips. |
-| `full` | You need case support, company history, contacts, or deeper CRM context. | Full company dossier through `bitrix24-session-bridge`, with strict validation gates. |
+| `none` | Режим по умолчанию. Bitrix недоступен, не нужен или пользователь не хочет его подключать. | Только открытые источники и файлы пользователя. Без CRM-чипов, CRM-скоринга, CRM ID и истории сделок. |
+| `quick` | Нужна легкая CRM-проверка. | Карточки компаний, точные CRM ID, наличие сделок, чипы `CRM` и `сделки`. |
+| `full` | Нужна кейсовая опора, история компании, контакты или глубокий CRM-контекст. | Полный dossier компании через `bitrix24-session-bridge` со строгими validation gates. |
 
-To use `quick` or `full`, Bitrix access must be configured through the companion skill:
+Для режимов `quick` и `full` нужен companion skill:
 
 ```text
 bitrix24-session-bridge
 ```
 
-Required environment variables:
+Необходимые переменные окружения:
 
 ```text
 B24_BASE_URL
@@ -115,25 +117,25 @@ B24_LOGIN
 B24_PASSWORD
 ```
 
-These can be configured in the environment or in:
+Их можно настроить в окружении или в файле:
 
 ```bash
 ${CODEX_HOME:-$HOME/.codex}/skills/bitrix24-session-bridge/.env
 ```
 
-Never paste passwords into chat, commit them to GitHub, or save them into Atlas outputs.
+Пароли нельзя вставлять в чат, коммитить в GitHub или сохранять в артефакты Atlas.
 
-If Bitrix access is unavailable or the user does not want to connect it, Atlas should continue in `crm_mode=none`. This is a normal supported path, not a failure.
+Если Bitrix подключить нельзя или пользователь не хочет это делать, Atlas должен продолжить работу в `crm_mode=none`. Это штатный режим, а не ошибка.
 
-## Outputs
+## Выходные артефакты
 
-Atlas creates a folder like:
+Atlas создает папку вида:
 
 ```text
 outputs/atlas-<industry-slug>-<YYYYMMDD>/
 ```
 
-Core files:
+Обязательные файлы:
 
 ```text
 atlas_<industry-slug>_dashboard.html
@@ -148,7 +150,7 @@ qa_report.md
 qa/offline_url_audit.json
 ```
 
-Conditional handoff files:
+Условные handoff-файлы:
 
 ```text
 proposal_briefs.tsv
@@ -156,57 +158,57 @@ warm_bridge_map.tsv
 industry_digest_sources.tsv
 ```
 
-The HTML dashboard is a derivative artifact. Structured data and trace files are the source of truth.
+HTML-дашборд — производный артефакт. Источник истины — structured data, scorecard и trace-файлы.
 
-## Dashboard Structure
+## Структура дашборда
 
-The standard Atlas dashboard contains:
+Стандартный дашборд Atlas содержит:
 
-1. Cover and processing logic.
-2. Industry overview.
-3. Market map.
-4. Top-5 priority subsets.
-5. Three expandable sections with company ranking and industry immersion.
-6. Parallel next steps.
+1. Обложку и логику проработки.
+2. Общий обзор отрасли.
+3. Базовую карту рынка.
+4. Топ-5 приоритетных подмножеств.
+5. Три раскрывающихся блока с рейтингом компаний и отраслевым погружением.
+6. Параллельные следующие шаги.
 
-The default dashboard is an offline-safe single HTML file. It should open through `file://` without a development server.
+По умолчанию результат — один offline-safe HTML-файл, который открывается через `file://` без dev server.
 
-## Quick Start For Codex
+## Быстрый старт для Codex
 
-Example prompt:
+Базовый запуск без CRM:
 
 ```text
-Use $atlas.
-Industry: транспорт, логистика и пассажирская инфраструктура.
-Sales goal: определить, с каких подмножеств и компаний начать работу KAM.
-Companies: use public market universe.
+Используй $atlas.
+Отрасль: транспорт, логистика и пассажирская инфраструктура.
+Цель продаж: определить, с каких подмножеств и компаний начать работу KAM.
+Компании: собрать публичный company universe.
 CRM: none.
-Publication: false.
+Публикация: false.
 ```
 
-With lightweight CRM checks:
+Запуск с легкой CRM-проверкой:
 
 ```text
-Use $atlas.
-Industry: промышленная химия.
-Companies: attached XLSX.
+Используй $atlas.
+Отрасль: промышленная химия.
+Компании: приложенный XLSX.
 CRM: quick.
-Publication: false.
+Публикация: false.
 ```
 
-With full CRM context:
+Запуск с полным CRM-контекстом:
 
 ```text
-Use $atlas.
-Industry: энергетика и коммунальная инфраструктура.
+Используй $atlas.
+Отрасль: энергетика и коммунальная инфраструктура.
 CRM: full.
-Use Bitrix only through bitrix24-session-bridge.
-Publication: false.
+Bitrix используй только через bitrix24-session-bridge.
+Публикация: false.
 ```
 
-## Installation
+## Установка
 
-Clone the repository into the Codex skills folder:
+Склонируй репозиторий в папку skills:
 
 ```bash
 mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
@@ -214,9 +216,9 @@ git clone https://github.com/KateNedelina/atlas-p40.git \
   "${CODEX_HOME:-$HOME/.codex}/skills/atlas"
 ```
 
-If an `atlas` folder already exists, back it up or update it intentionally before replacing it.
+Если папка `atlas` уже существует, сначала сделай резервную копию или обнови ее осознанно.
 
-## Repository Layout
+## Структура репозитория
 
 ```text
 .
@@ -226,15 +228,15 @@ If an `atlas` folder already exists, back it up or update it intentionally befor
     └── openai.yaml
 ```
 
-`SKILL.md` is the operational source of truth for Codex.
+`SKILL.md` — операционный источник истины для Codex.
 
-`README.md` is the human and agent-facing orientation layer.
+`README.md` — обзорный слой для людей и ИИ-агентов.
 
-`agents/openai.yaml` contains UI metadata for the skill picker.
+`agents/openai.yaml` — UI-метаданные для отображения skill-а в интерфейсе.
 
-## AI Agent Contract
+## Контракт для ИИ-агентов
 
-For AI agents using this repository:
+Для ИИ-агентов, которые используют этот репозиторий:
 
 ```yaml
 skill_name: atlas
@@ -249,34 +251,34 @@ qa_required: true
 secrets_allowed_in_outputs: false
 ```
 
-Agent rules:
+Правила для агента:
 
-- Read `SKILL.md` before acting.
-- Do not invent market facts when web or source access is unavailable.
-- Do not publish unless the user explicitly asks for publication.
-- Do not use Bitrix ad hoc; use `bitrix24-session-bridge`.
-- Do not include credentials, CRM raw HTML, loader URLs, cookies, sessions, or mass contact exports in public outputs.
-- If CRM is not available, continue in `crm_mode=none` and exclude CRM from scoring.
-- Validate the generated skill/dashboard before handing it off.
+- Перед работой прочитать `SKILL.md`.
+- Не выдумывать рыночные факты, если нет доступа к web/search или проверенным источникам.
+- Не публиковать дашборд, если пользователь явно не попросил публикацию.
+- Не работать с Bitrix ad hoc: использовать только `bitrix24-session-bridge`.
+- Не включать в публичные артефакты credentials, raw CRM HTML, loader URLs, cookies, sessions или массовые выгрузки контактов.
+- Если CRM недоступна, продолжить в `crm_mode=none` и исключить CRM из скоринга.
+- Перед выдачей результата выполнить QA и явно зафиксировать ограничения, если часть проверок недоступна.
 
-## Safety And Privacy
+## Безопасность и приватность
 
-This repository must not contain:
+В этом репозитории не должно быть:
 
-- Bitrix credentials;
-- `.env` files;
-- CRM exports;
+- Bitrix-логинов и паролей;
+- `.env` файлов;
+- CRM-выгрузок;
 - raw CRM HTML;
-- private customer data;
-- internal session URLs;
-- downloaded documents;
-- generated dashboards containing sensitive information.
+- приватных данных клиентов;
+- внутренних session URL;
+- скачанных документов;
+- сгенерированных дашбордов с чувствительной информацией.
 
-Atlas output folders should stay local unless the user explicitly requests publication.
+Выходные папки Atlas должны оставаться локальными, если пользователь явно не попросил публикацию.
 
-## Validation
+## Валидация
 
-Validate the skill folder with:
+Проверить skill можно так:
 
 ```bash
 PYTHONPATH=/tmp/codex-pyyaml-validate \
@@ -284,16 +286,16 @@ python3 "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-creator/scripts/quick_
   "${CODEX_HOME:-$HOME/.codex}/skills/atlas"
 ```
 
-At minimum, a valid Atlas run should check:
+Минимальный набор проверок для корректного запуска Atlas:
 
-- the skill frontmatter is valid;
-- the output HTML is offline-safe;
-- required screens exist;
-- rankings are traceable to `scores.csv`;
-- sources are listed in `sources.json`;
-- CRM mode and CRM fallbacks are documented;
-- browser checks are completed or explicitly marked as blocked.
+- frontmatter skill-а валиден;
+- HTML является offline-safe;
+- все обязательные экраны присутствуют;
+- рейтинги воспроизводятся через `scores.csv`;
+- источники перечислены в `sources.json`;
+- CRM-режим и fallback-и описаны;
+- browser checks выполнены или явно отмечены как недоступные.
 
-## License
+## Лицензия
 
-No license is defined yet. Before reusing this repository outside the intended P4.0 workflow, confirm usage terms with the repository owner.
+Лицензия пока не задана. Перед использованием репозитория вне целевого workflow П4.0 нужно согласовать условия с владельцем репозитория.
