@@ -2,6 +2,21 @@
 
 Все заметные изменения этого репозитория документируются здесь. Формат следует принципам [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии размечаются по SemVer.
 
+## [v1.1.0] - 2026-06-19
+
+### Added
+
+- Добавлен режим `crm_mode_requested=auto` как default для командного запуска Atlas коллегами.
+- Atlas теперь автоматически ищет companion skill `bitrix24-session-bridge`, читает его `SKILL.md` и запускает `probe` перед CRM-обогащением.
+- При успешном `probe` режим `auto` превращается в `crm_mode_effective=quick`; при недоступном Bitrix Atlas продолжает работу с `crm_mode_effective=none`.
+- В `run_manifest` добавлены поля `crm_mode_requested`, `crm_mode_effective` и `bitrix_bridge_status`.
+- `agents/openai.yaml` обновлен под новый default prompt: `CRM: auto`.
+
+### Changed
+
+- CRM-логика в `SKILL.md` разделяет запрошенный и фактический режим, чтобы в отчетах было видно, почему CRM использовалась или была отключена.
+- README объясняет коллегам, что `bitrix24-session-bridge` должен быть установлен и настроен один раз на их устройстве.
+
 ## [v1.0.0] - 2026-06-18
 
 ### Added
@@ -16,4 +31,3 @@
 ### Security
 
 - README фиксирует запрет на публикацию `.env`, CRM-снимков, run-папок, сгенерированных клиентских файлов и внутренних баз.
-

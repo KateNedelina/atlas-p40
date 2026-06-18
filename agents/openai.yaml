@@ -1,4 +1,4 @@
 interface:
   display_name: "Atlas"
   short_description: "Карты отрасли и HTML-атласы П4.0"
-  default_prompt: "Используй $atlas: отрасль; цель продаж; компании: нет или файл; CRM: none по умолчанию, quick для ID/сделок, full для контактов/истории/кейсов. Если нужен CRM, объясни настройку Bitrix через bitrix24-session-bridge и альтернативу без Bitrix. Публикация только по явной просьбе. Собери source-backed offline-safe HTML, trace/score files и qa_report; проверь file://, desktop/mobile, parser-backed offline audit и fallback, если web/browser/provider недоступны."
+  default_prompt: "Используй $atlas: отрасль; цель продаж; компании: нет или файл; CRM: auto по умолчанию - сам проверь bitrix24-session-bridge probe и включи quick при успешном доступе; quick для ID/сделок, full для контактов/истории/кейсов, none только по явному отказу или если Bitrix недоступен. Пароли не спрашивай в чате. Публикация только по явной просьбе. Собери source-backed offline-safe HTML, trace/score files и qa_report; проверь file://, desktop/mobile, parser-backed offline audit и fallback, если web/browser/provider недоступны."

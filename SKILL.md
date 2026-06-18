@@ -12,21 +12,24 @@ Atlas готовит отраслевой HTML-дашборд для коман�
 - `industry`: исходное название отрасли;
 - `sales_goal`: цель для KAM/продаж, если дана;
 - `company_source`: нет / РБК-500 / файл пользователя / CRM / смешанный список;
-- `crm_mode`: `none`, `quick` или `full`;
+- `crm_mode_requested`: `auto`, `none`, `quick` или `full`;
+- `crm_mode_effective`: фактический режим после проверки `bitrix24-session-bridge`;
+- `bitrix_bridge_status`: `not_checked`, `ready`, `missing`, `not_configured`, `probe_failed`;
 - `publish`: `false` по умолчанию;
 - `run_date`: дата запуска в формате `YYYY-MM-DD`;
 - `workspace_root`: текущая рабочая папка или папка, выбранная пользователем.
 
 `crm_mode`:
-- `none` - режим по умолчанию, если пользователь не просил CRM, проекты, ID, связи, контакты или кейсовую опору. В этом режиме не ставь чипы `CRM`/`проекты` и не учитывай CRM в скоринге.
+- `auto` - режим по умолчанию для командного запуска Atlas. Агент автоматически ищет и запускает `bitrix24-session-bridge probe`; если bridge установлен и доступ подтвержден, фактический режим становится `quick`; если bridge отсутствует или не настроен, фактический режим становится `none`, а Atlas продолжает работу без CRM-чипов.
+- `none` - режим для явного отказа от CRM или если `auto` не смог подтвердить Bitrix-доступ. В этом режиме не ставь чипы `CRM`/`проекты` и не учитывай CRM в скоринге.
 - `quick` - проверить наличие карточек, ID, сделок и чипов `CRM`/`сделки`.
 - `full` - собрать кейсовую опору, историю, контакты, связи и контекст компании.
 
-Перед CRM-запуском сообщи пользователю: для учета Bitrix-контекста нужен доступ через `bitrix24-session-bridge`; настроить его можно через переменные `B24_BASE_URL`, `B24_LOGIN`, `B24_PASSWORD` в окружении или в `${CODEX_HOME:-$HOME/.codex}/skills/bitrix24-session-bridge/.env`; пароли нельзя писать в чат, выводить в ответы или сохранять в артефакты Atlas. После настройки Atlas проверит доступ командой `probe`.
+В командном сценарии для коллег не жди отдельной просьбы `запусти bitrix24-session-bridge`: в режиме `auto`, `quick` или `full` Atlas сам подключает companion skill и первым шагом выполняет `probe`. Перед CRM-запуском не проси пароль в чате; если доступ не настроен, сообщи пользователю: для учета Bitrix-контекста нужен доступ через `bitrix24-session-bridge`, настроенный переменными `B24_BASE_URL`, `B24_LOGIN`, `B24_PASSWORD` в окружении или в `${CODEX_HOME:-$HOME/.codex}/skills/bitrix24-session-bridge/.env`; пароли нельзя писать в чат, выводить в ответы или сохранять в артефакты Atlas.
 
-Если пользователь не может или не хочет подключать Bitrix, предложи альтернативу `crm_mode=none`: Atlas построит карту по открытым источникам и файлам пользователя без CRM-чипов, CRM-скоринга, ID, сделок, контактов и кейсовой опоры. Это нормальный режим, а не ошибка.
+Если пользователь не может или не хочет подключать Bitrix, используй `crm_mode_effective=none`: Atlas построит карту по открытым источникам и файлам пользователя без CRM-чипов, CRM-скоринга, ID, сделок, контактов и кейсовой опоры. Это нормальный режим, а не ошибка.
 
-Если пользователь просит CRM-факты, ID, историю сделок, контакты или чипы `CRM`/`проекты`, `crm_mode` не может быть `none`.
+Если пользователь просит CRM-факты, ID, историю сделок, контакты или чипы `CRM`/`проекты`, `crm_mode_requested` не может быть `none`.
 
 Если web/search tool или сеть недоступны, не выдумывай отраслевые факты. Используй только локальные source-файлы или уже предоставленное пользователем содержимое URL. Сами URL без доступа к сети заноси в `pending_sources`, не используй как evidence; если проверенных источников недостаточно для scorecard и актуальных дат, остановись до сборки рейтинга/HTML со статусом `blocked_missing_sources` в `run_manifest`, `research.md` и `qa_report.md`.
 
@@ -104,12 +107,16 @@ HTML - производный артефакт. При обновлениях с
 ## Обязательный старт
 1. Определи рабочую папку из текущего `cwd`, явного пути пользователя или переменной `AI_NATIVE_ROOT`. Не зашивай абсолютные пути конкретного пользователя.
 2. Определи `SKILL_ROOT=${CODEX_HOME:-$HOME/.codex}/skills/atlas`. Если skill запущен из другого места, используй фактическую папку текущего `SKILL.md`.
-3. Проверь, есть ли локальный референсный dashboard:
+3. Нормализуй `crm_mode_requested`:
+   - если пользователь явно указал `CRM: none`, `без CRM`, `не использовать Bitrix` - поставь `crm_mode_requested=none`;
+   - если пользователь явно просит CRM ID, сделки, проекты, историю, контакты, Bitrix или чипы CRM - поставь `quick` или `full` по смыслу запроса;
+   - если CRM не упомянута, поставь `crm_mode_requested=auto`, чтобы командный запуск коллег автоматически проверял Bitrix через companion skill.
+4. Проверь, есть ли локальный референсный dashboard:
    - сначала `outputs/transport-logistics-ontology-20260615/transport_logistics_ontology.html` относительно `workspace_root`;
    - если нет и доступен `rg`, ищи через `rg --files "$workspace_root" | rg 'transport_logistics_ontology\\.html$|ontology.*\\.html$'`;
    - если `rg` недоступен, используй `find "$workspace_root" -type f`;
    - если нет референса, не останавливайся: используй визуальный контракт ниже как встроенный fallback.
-4. Если `crm_mode` равен `quick` или `full`, подключи companion skill:
+5. Подключи companion skill `bitrix24-session-bridge`, кроме случая явного `crm_mode_requested=none`.
 
 ```bash
 BITRIX_SKILL_DIR="${CODEX_HOME:-$HOME/.codex}/skills/bitrix24-session-bridge"
@@ -118,15 +125,24 @@ test -f "$BITRIX_SKILL_DIR/SKILL.md"
 test -f "$BITRIX_SKILL_DIR/scripts/bitrix24_session_client.py"
 ```
 
-Если companion или `python3` отсутствуют:
-- при обязательном CRM-запросе остановись, скажи, что нужен установленный `bitrix24-session-bridge` и настроенный Bitrix-доступ (`B24_BASE_URL`/`B24_LOGIN`/`B24_PASSWORD`), напомни не передавать пароль в чат и предложи `crm_mode=none`;
-- при необязательном CRM-слое продолжай с `crm_mode=none`, без CRM-чипов и без CRM-скоринга.
+Если companion и `python3` найдены:
+- открой и прочитай `$BITRIX_SKILL_DIR/SKILL.md` перед запуском bridge-команд;
+- выполни `probe`;
+- если `probe` успешен, поставь `bitrix_bridge_status=ready`;
+- если `crm_mode_requested=auto`, поставь `crm_mode_effective=quick`;
+- если `crm_mode_requested=quick/full`, оставь запрошенный режим как `crm_mode_effective`.
 
-5. Если web/search tool и сеть доступны, для текущих отраслевых фактов, ближайших мероприятий, дат, источников, рыночной динамики и актуального состава компаний обязательно используй интернет-поиск. Предпочитай официальные сайты, годовые отчеты, отраслевые ассоциации, профильные медиа и аналитические отчеты. Если web/search недоступен, используй fallback `blocked_missing_sources`.
+Если companion, `python3`, `.env` или `probe` недоступны:
+- поставь `bitrix_bridge_status=missing`, `not_configured` или `probe_failed` по фактической причине;
+- при обязательном CRM-запросе остановись, скажи, что нужен установленный `bitrix24-session-bridge` и настроенный Bitrix-доступ (`B24_BASE_URL`/`B24_LOGIN`/`B24_PASSWORD`), напомни не передавать пароль в чат и предложи `crm_mode=none`;
+- при `crm_mode_requested=auto` продолжай с `crm_mode_effective=none`, без CRM-чипов и без CRM-скоринга;
+- запиши решение в `research.md` и `qa_report.md`.
+
+6. Если web/search tool и сеть доступны, для текущих отраслевых фактов, ближайших мероприятий, дат, источников, рыночной динамики и актуального состава компаний обязательно используй интернет-поиск. Предпочитай официальные сайты, годовые отчеты, отраслевые ассоциации, профильные медиа и аналитические отчеты. Если web/search недоступен, используй fallback `blocked_missing_sources`.
 ## Bitrix/CRM
 Используй Bitrix только через `bitrix24-session-bridge`. Не собирай CRM ad hoc через случайные HTML-страницы.
 
-Старт:
+Старт bridge всегда один и тот же для `crm_mode_requested=auto/quick/full`:
 
 ```bash
 python3 "$BITRIX_SKILL_DIR/scripts/bitrix24_session_client.py" probe
@@ -136,13 +152,13 @@ python3 "$BITRIX_SKILL_DIR/scripts/bitrix24_session_client.py" probe
 - `probe` показывает `login_ok`;
 - нужные CRM paths не возвращают auth form или error;
 - smoke-проверка `list-companies` или точный company lookup работает;
-- для `crm_mode=full` собранный dossier имеет `metadata/run_report.json` со статусом `ok`, `summary.errors == 0`, сохраненной карточкой точного `company_id`, успешной проверкой lazy tabs / side-slider path и без warnings про auth, empty, no saved pages или no company card.
+- для `crm_mode_effective=full` собранный dossier имеет `metadata/run_report.json` со статусом `ok`, `summary.errors == 0`, сохраненной карточкой точного `company_id`, успешной проверкой lazy tabs / side-slider path и без warnings про auth, empty, no saved pages или no company card.
 
 Если bridge установлен, но `.env`, логин, CRM paths, `probe` или smoke-проверка недоступны:
 - при обязательном CRM-запросе остановись, кратко объясни настройку `B24_BASE_URL`/`B24_LOGIN`/`B24_PASSWORD` через окружение или `.env`, напомни не передавать пароль в чат и предложи вариант без Bitrix-контекста;
-- при необязательном CRM-слое переведи запуск в `crm_mode=none`, запиши причину в `research.md` и `qa_report.md`, не используй stale dossier и не ставь CRM-чипы.
+- при `crm_mode_requested=auto` переведи запуск в `crm_mode_effective=none`, запиши причину в `research.md` и `qa_report.md`, не используй stale dossier и не ставь CRM-чипы.
 
-Для `crm_mode=quick` используй только легкие проверки:
+Для `crm_mode_effective=quick` используй только легкие проверки:
 
 ```bash
 python3 "$BITRIX_SKILL_DIR/scripts/bitrix24_session_client.py" list-companies \
@@ -155,7 +171,7 @@ python3 "$BITRIX_SKILL_DIR/scripts/bitrix24_session_client.py" list-deals \
 
 Не скачивай документы, communications и raw dossier в режиме `quick`.
 
-Для `crm_mode=full` используй dossier:
+Для `crm_mode_effective=full` используй dossier:
 
 ```bash
 python3 "$BITRIX_SKILL_DIR/scripts/bitrix24_session_client.py" build-company-dossier \
@@ -170,12 +186,12 @@ python3 "$BITRIX_SKILL_DIR/scripts/bitrix24_session_client.py" build-company-dos
 - любые CRM-чипы, `crm_case_support` и briefs допустимы только из quick/full проверки, выполненной или явно revalidated в текущем `run_manifest` (`run_date`, `run_id`, exact `crm_company_id`, `crm_checked_at`, command/source path);
 - `нет CRM-данных` можно писать только после точного company ID, dossier без critical warnings и проверки lazy tabs / side-slider path;
 - если первичный HTML пустой, это `CRM не подтверждено`, а не отрицательный факт;
-- если CRM не проверялась, ставь `CRM не оценивался` в trace и не штрафуй компанию в рейтинге.
+- если CRM не проверялась или `crm_mode_effective=none`, ставь `CRM не оценивался` в trace и не штрафуй компанию в рейтинге.
 
 Семантика CRM-чипов:
 - `CRM` - только после exact company ID;
 - `сделки` или `есть CRM-сигнал` - после quick deal hit;
-- `проекты`, `known_case` и положительный `crm_case_support` - только после `crm_mode=full` dossier или явно подтвержденного статуса/кейса сделки с source id.
+- `проекты`, `known_case` и положительный `crm_case_support` - только после `crm_mode_effective=full` dossier или явно подтвержденного статуса/кейса сделки с source id.
 
 В dashboard выводи только управленческий слой: `CRM`, `проекты`, краткая фактология. Сырые HTML, loader URL, массовые контакты и технические детали оставляй вне publish-пакета.
 
@@ -443,7 +459,7 @@ Caps для `score_0_3`:
 - `company_complexity_gph_friction` - 15;
 - `public_trigger_availability` - 10;
 - `company_universe_quality` - 10;
-- `crm_case_support` - 15, только если `crm_mode=quick/full` и CRM успешно проверена.
+- `crm_case_support` - 15, только если `crm_mode_effective=quick/full` и CRM успешно проверена.
 
 Если CRM не проверялась или недоступна, исключи `crm_case_support` из суммы и нормализуй веса остальных критериев до 100. Не штрафуй и не повышай компании за CRM в режиме `none`.
 
@@ -567,7 +583,7 @@ Publication checks, only when explicitly requested:
 - локальный путь к HTML;
 - путь к `atlas_data.json` и trace-файлам;
 - что проверено;
-- выбранный `crm_mode` и было ли CRM фактически проверено;
+- выбранные `crm_mode_requested`, `crm_mode_effective`, `bitrix_bridge_status` и было ли CRM фактически проверено;
 - что не делалось, если это важно: например `на сервер не публиковал, так как Atlas по умолчанию делает локальный HTML`.
 
 Не проси коллег вручную копировать файлы: они находятся в рабочей папке пользователя.
