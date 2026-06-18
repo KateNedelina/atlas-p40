@@ -135,7 +135,8 @@ test -f "$BITRIX_SKILL_DIR/scripts/bitrix24_session_client.py"
 Если companion, `python3`, `.env` или `probe` недоступны:
 - поставь `bitrix_bridge_status=missing`, `not_configured` или `probe_failed` по фактической причине;
 - при обязательном CRM-запросе остановись, скажи, что нужен установленный `bitrix24-session-bridge` и настроенный Bitrix-доступ (`B24_BASE_URL`/`B24_LOGIN`/`B24_PASSWORD`), напомни не передавать пароль в чат и предложи `crm_mode=none`;
-- при `crm_mode_requested=auto` продолжай с `crm_mode_effective=none`, без CRM-чипов и без CRM-скоринга;
+- при `crm_mode_requested=auto` коротко уведомь пользователя до продолжения работы: `Bitrix24 bridge не найден или не настроен, поэтому продолжаю Atlas без CRM: crm_mode_effective=none; CRM-чипы и CRM-скоринг не используются.`;
+- после уведомления продолжай с `crm_mode_effective=none`, без CRM-чипов и без CRM-скоринга;
 - запиши решение в `research.md` и `qa_report.md`.
 
 6. Если web/search tool и сеть доступны, для текущих отраслевых фактов, ближайших мероприятий, дат, источников, рыночной динамики и актуального состава компаний обязательно используй интернет-поиск. Предпочитай официальные сайты, годовые отчеты, отраслевые ассоциации, профильные медиа и аналитические отчеты. Если web/search недоступен, используй fallback `blocked_missing_sources`.
@@ -156,7 +157,8 @@ python3 "$BITRIX_SKILL_DIR/scripts/bitrix24_session_client.py" probe
 
 Если bridge установлен, но `.env`, логин, CRM paths, `probe` или smoke-проверка недоступны:
 - при обязательном CRM-запросе остановись, кратко объясни настройку `B24_BASE_URL`/`B24_LOGIN`/`B24_PASSWORD` через окружение или `.env`, напомни не передавать пароль в чат и предложи вариант без Bitrix-контекста;
-- при `crm_mode_requested=auto` переведи запуск в `crm_mode_effective=none`, запиши причину в `research.md` и `qa_report.md`, не используй stale dossier и не ставь CRM-чипы.
+- при `crm_mode_requested=auto` коротко уведомь пользователя до продолжения работы: `Bitrix24 недоступен или не прошел проверку, поэтому продолжаю Atlas без CRM: crm_mode_effective=none; CRM-чипы и CRM-скоринг не используются.`;
+- после уведомления переведи запуск в `crm_mode_effective=none`, запиши причину в `research.md` и `qa_report.md`, не используй stale dossier и не ставь CRM-чипы.
 
 Для `crm_mode_effective=quick` используй только легкие проверки:
 
